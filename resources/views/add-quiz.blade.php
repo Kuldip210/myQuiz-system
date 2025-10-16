@@ -12,6 +12,18 @@
         <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
         @if(!session('quizDetails'))
         <h2 class="text-2xl text-center text-gray-800 mb-6">Add Quiz</h2>
+        @if(session('error'))
+    <div class="bg-red-100 text-red-600 p-2 rounded mb-3 text-center">
+        {{ session('error') }}
+    </div>
+@endif
+
+@if(session('success'))
+    <div class="bg-green-100 text-green-600 p-2 rounded mb-3 text-center">
+        {{ session('success') }}
+    </div>
+@endif
+
         <form action="/add-quiz" method="get" class="space-y-4">
         <!-- Quiz Name -->
              <div>

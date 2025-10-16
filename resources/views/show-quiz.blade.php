@@ -18,11 +18,12 @@
                 Quiz Name: {{ $quizName }}
             </h2>
 
-            <a href="/add-quiz" 
-               class="absolute top-0 right-0 flex items-center space-x-1 text-gray-700 font-bold text-sm hover:text-blue-600 mt-1">
-                <img width="25" height="25" src="https://img.icons8.com/ios-glyphs/30/circled-left-2.png" alt="Back Icon"/>
-                <span>Back</span>
-            </a>
+            <a href="/quiz-list/{{ $categoryId }}/{{ urlencode($categoryName) }}" 
+              class="absolute top-0 right-0 flex items-center space-x-1 text-gray-700 font-bold text-sm hover:text-blue-600 mt-1">
+              <img width="25" height="25" src="https://img.icons8.com/ios-glyphs/30/circled-left-2.png" alt="Back Icon"/>
+           <span>Back</span>
+         </a>
+
         </div>
 
         <!-- MCQ List -->
@@ -36,28 +37,35 @@
                         <span>Question</span>
                     </li>
 
-                    <!-- MCQs -->
-                    @foreach($mcqs as $mcq)
-                        <li class="p-3 even:bg-gray-50 grid grid-cols-[50px_1fr]">
-                            <span>{{ $mcq->id }}</span>
-                            <div>
-                                <div class="mb-1"><strong>Q:</strong> {{ $mcq->question }}</div>
-                                <div class="ml-4 text-gray-700 mb-1">
-                                    <strong>Options:</strong> 
-                                    <ul class="ml-2 list-disc">
-                                        <li>A: {{ $mcq->a }}</li>
-                                        <li>B: {{ $mcq->b }}</li>
-                                        <li>C: {{ $mcq->c }}</li>
-                                        <li>D: {{ $mcq->d }}</li>
-                                    </ul>
-                                </div>
-                                <div class="ml-4 text-green-600 font-semibold">
-                                    Correct Answer: {{ strtoupper($mcq->correct_ans) }}
-                                </div>
-                            </div>
-                        </li>
-                    @endforeach
+                 <!-- MCQs -->
+@foreach($mcqs as $mcq)
+    <li class="p-3 even:bg-gray-50 grid grid-cols-[50px_1fr_auto] items-center">
+        <span>{{ $mcq->id }}</span>
+        <div>
+            <div class="mb-1"><strong>Q:</strong> {{ $mcq->question }}</div>
+            <div class="ml-4 text-gray-700 mb-1">
+                <strong>Options:</strong> 
+                <ul class="ml-2 list-disc">
+                    <li>A: {{ $mcq->a }}</li>
+                    <li>B: {{ $mcq->b }}</li>
+                    <li>C: {{ $mcq->c }}</li>
+                    <li>D: {{ $mcq->d }}</li>
+                </ul>
+            </div>
+            <div class="ml-4 text-green-600 font-semibold">
+                Correct Answer: {{ strtoupper($mcq->correct_ans) }}
+            </div>
+        </div>
 
+        <!-- ✅ Edit Button: Only for Admin -->
+        @if(Session::has('admin'))
+            <a href="{{ url('/edit-mcq/'.$mcq->id) }}" 
+               class="ml-4 bg-blue-600 text-white text-sm px-3 py-1 rounded-lg hover:bg-blue-700 transition">
+                ✏️ Edit
+            </a>
+        @endif
+    </li>
+@endforeach
                 </ul>
             @else
                 <p class="text-red-500 font-bold text-center mt-6">No MCQs added yet for this quiz.</p>

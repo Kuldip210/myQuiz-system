@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\McqController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 
@@ -9,6 +10,15 @@ Route::get('user-quiz-list/{id}/{category}',[UserController::class,'userQuizList
 Route::get('start-quiz/{id}/{name}',[UserController::class,'startQuiz']);
 Route::view('user-signup','user-signup');
 Route::post('user-signup',[UserController::class,'userSignup']);
+Route::get('user-logout',[UserController::class,'userLogout']);
+Route::get('user-signup-quiz',[UserController::class,'userSignupQuiz']);
+
+Route::view('user-login','user-login');
+Route::post('user-login',[UserController::class,'userLogin']);
+Route::get('user-login-quiz',[UserController::class,'userLoginQuiz']);
+Route::get('mcq/{id}/{name}',[UserController::class,'mcq']);
+Route::post('submit-next/{id}',[UserController::class,'submitAndNext']);
+
 
 Route::get('index',function(){
     return view('layouts.index');
@@ -26,4 +36,6 @@ Route::post('add-mcq',[AdminController::class,'addMCQs']);
 Route::get('end-quiz',[AdminController::class,'endQuiz']);
 Route::get('/show-quiz/{id}/{name}',[AdminController::class,'showQuiz']);
 Route::get('quiz-list/{id}/{category}',[AdminController::class,'quizList']);
+Route::get('/edit-mcq/{id}', [McqController::class, 'edit']);
+Route::post('/update-mcq/{id}', [McqController::class, 'update']);
 

@@ -88,7 +88,7 @@ class AdminController extends Controller
     }
   }
 
-  function addQuiz() {
+ function addQuiz() {
     $admin = Session::get('admin');
     $categories = Category::get();
     $totalMCQs = 0;
@@ -114,6 +114,17 @@ class AdminController extends Controller
         $category_id = request('category_id');
 
         if ($quizName && $category_id && !$quiz) {
+
+            // 🛑 Duplicate check (case-insensitive)
+            $existingQuiz = Quiz::whereRaw('LOWER(name) = ?', [strtolower($quizName)])
+                                ->where('category_id', $category_id)
+                                ->first();
+
+            if ($existingQuiz) {
+                return redirect()->back()->with('error', 'A quiz with this name already exists in this category.');
+            }
+
+            // If no duplicate found → create new quiz
             $quiz = new Quiz();
             $quiz->name = $quizName;
             $quiz->category_id = $category_id;
@@ -121,6 +132,7 @@ class AdminController extends Controller
             $quiz->status = 'incomplete';
             if ($quiz->save()) {
                 Session::put('quizDetails', $quiz);
+                return redirect()->back()->with('success', 'Quiz added successfully!');
             }
         }
 
@@ -138,6 +150,7 @@ class AdminController extends Controller
         return redirect('admin-login');
     }
 }
+
 
 
   function addMCQs(Request $request){
@@ -177,19 +190,41 @@ class AdminController extends Controller
     }
   }
   
- function showQuiz($id, $name)
+//  function showQuiz($id, $name)
+// {
+//     // Get the current admin session (optional)
+//     $admin = Session::get('admin');
+
+//     if ($admin) {
+       
+//          // Fetch MCQs that belong to the quiz with the given ID
+//         $mcqs = Mcq::where('quiz_id', $id)->get();
+
+//         return view('show-quiz',["name"=>$admin->name,"mcqs"=>$mcqs ,'quizName'=>urldecode($name) ]);
+//     } else {
+//         // If no admin is logged in, redirect to login
+//         return redirect('admin-login');
+//     }
+// }
+function showQuiz($id, $name)
 {
-    // Get the current admin session (optional)
     $admin = Session::get('admin');
 
     if ($admin) {
-       
-         // Fetch MCQs that belong to the quiz with the given ID
+        // ✅ Get the quiz by ID (so we can access category details)
+        $quiz = Quiz::with('category')->findOrFail($id);
+
+        // ✅ Get MCQs related to this quiz
         $mcqs = Mcq::where('quiz_id', $id)->get();
 
-        return view('show-quiz',["name"=>$admin->name,"mcqs"=>$mcqs ,'quizName'=>urldecode($name) ]);
+        return view('show-quiz', [
+            "name" => $admin->name,
+            "mcqs" => $mcqs,
+            "quizName" => urldecode($name),
+            "categoryId" => $quiz->category_id,
+            "categoryName" => $quiz->category->name, // uses the relationship
+        ]);
     } else {
-        // If no admin is logged in, redirect to login
         return redirect('admin-login');
     }
 }
@@ -197,7 +232,7 @@ class AdminController extends Controller
       $admin=Session::get('admin');
     if($admin){
       $quizData= Quiz::where('category_id',$id)->get();
-       return view('quiz-list',["name"=>$admin->name,"quizData"=>$quizData,'category'=>$category]);
+       return view('quiz-list',["name"=>$admin->name,"quizData"=>$quizData,'category'=> urldecode($category)]);
     }else{ 
        return redirect('admin-login');
     }

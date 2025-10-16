@@ -18,10 +18,27 @@
             <h1 class="text-2xl text-center text-green-800 mb-6 font-bold">
             Good Luck
         </h1>
-       <a type="submit" href="/user-signup"
+ 
+        @if(session('user'))
+          <a type="submit" href="/mcq/{{session('firstMCQ')->id.'/'.$quizName}}"
                     class=" bg-blue-600 text-white px-4 py-2 my-5 rounded-md font-medium hover:bg-blue-700 transition">
-                Login/SignUp to Start Quiz
+            Click here to Start Quiz
         </a>
+        
+        @else
+        <h1 class=" text-2xl text-center text-green-800 mb-6 font-bold font-serif">To Start Your Quiz Please.</h1>
+         <a type="submit" href="/user-signup-quiz"
+                    class=" bg-blue-600 text-white px-4 py-2 my-5 rounded-md font-medium hover:bg-blue-700 transition">
+                SignUp
+        </a>
+        <h1 class="text-2xl text-center text-green-800 mb-2 mt-2 font-bold font-serif">OR</h1>
+        <a type="submit" href="/user-login-quiz"
+                    class=" bg-blue-600 text-white px-4 py-2 my-5 rounded-md font-medium hover:bg-blue-700 transition">
+                Login
+        </a>
+
+    @endif
+      
        </div>
     </body>
 </html>
