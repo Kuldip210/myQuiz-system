@@ -1,48 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Admin Categories Page</title>
-         @vite('resources/css/app.css')
-    </head>
-    <body>
-       <x-user-navbar ></x-user-navbar>
+<head>
+    <meta charset="UTF-8">
+    <title>Start Quiz - {{ $quizName }}</title>
+    @vite('resources/css/app.css')
+</head>
+<body class="bg-gray-100">
 
-       <div class="bg-gray-100 flex flex-col items-center min-h-screen pt-5">
-        <h1 class="text-4xl text-center text-green-800 mb-6 font-bold">
-            {{$quizName}}
-        </h1>
-        <h2 class="text-lg text-center text-green-800 mb-6 font-bold">
-            This Quiz contains {{$quizCount}} Questions and there is no time limit </h2>
+<x-user-navbar></x-user-navbar>
 
-            <h1 class="text-2xl text-center text-green-800 mb-6 font-bold">
-            Good Luck
-        </h1>
- 
+@if(session('message-success'))
+  <div>
+    <p class="text-green-500 font-bold">{{session('message-success')}}</p>
+  </div>
+  @endif
+
+<div class="flex flex-col items-center justify-center min-h-screen px-4 py-10">
+
+    <!-- Quiz Info Card -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 max-w-lg w-full text-center space-y-6">
+        <h1 class="text-4xl font-bold text-green-800 break-words">{{ urldecode($quizName) }}</h1>
+        <h2 class="text-lg text-green-700">
+            This quiz contains <span class="font-semibold">{{ $quizCount }}</span> questions <br>
+            There is <span class="font-semibold">no time limit</span>
+        </h2>
+        <h3 class="text-2xl font-semibold text-green-800">Good Luck!</h3>
+
         @if(session('user'))
-          <a type="submit" href="/mcq/{{session('firstMCQ')->id.'/'.$quizName}}"
-                    class=" bg-blue-600 text-white px-4 py-2 my-5 rounded-md font-medium hover:bg-blue-700 transition">
-            Click here to Start Quiz
-        </a>
-        
+            <a href="/mcq/{{ session('firstMCQ')->id . '/' . urlencode($quizName) }}"
+               class="inline-block w-full bg-blue-600 text-white py-3 rounded-xl font-medium text-lg hover:bg-blue-700 transition transform hover:-translate-y-1 hover:shadow-lg">
+                Start Quiz
+            </a>
         @else
-        <h1 class=" text-2xl text-center text-green-800 mb-6 font-bold font-serif">To Start Your Quiz Please.</h1>
-         <a type="submit" href="/user-signup-quiz"
-                    class=" bg-blue-600 text-white px-4 py-2 my-5 rounded-md font-medium hover:bg-blue-700 transition">
-                SignUp
-        </a>
-        <h1 class="text-2xl text-center text-green-800 mb-2 mt-2 font-bold font-serif">OR</h1>
-        <a type="submit" href="/user-login-quiz"
-                    class=" bg-blue-600 text-white px-4 py-2 my-5 rounded-md font-medium hover:bg-blue-700 transition">
-                Login
-        </a>
+            <p class="text-green-800 font-semibold text-lg">To start your quiz, please:</p>
+            
+            <div class="flex flex-col space-y-4 mt-4">
+                <a href="/user-signup-quiz"
+                   class="inline-block w-full bg-blue-600 text-white py-3 rounded-xl font-medium text-lg hover:bg-blue-700 transition transform hover:-translate-y-1 hover:shadow-lg">
+                    Sign Up
+                </a>
 
-    @endif
-      
-       </div>
-    </body>
+                <span class="text-green-800 font-bold text-lg">OR</span>
+
+                <a href="/user-login-quiz"
+                   class="inline-block w-full bg-blue-600 text-white py-3 rounded-xl font-medium text-lg hover:bg-blue-700 transition transform hover:-translate-y-1 hover:shadow-lg">
+                    Login
+                </a>
+            </div>
+        @endif
+    </div>
+
+</div>
+
+</body>
 </html>
-
-
-
-

@@ -5,15 +5,15 @@
               </div>
               <div class="space-x-4">
                 <a  class="text-green-900 hover:text-blue-600" href="/">Home</a>
-                <a  class="text-green-900 hover:text-blue-600" href="/admin-categories">Categories</a>
+                <a  class="text-green-900 hover:text-blue-600" href="/user-categories">Categories</a>
                 @if(session('user'))
                 <a  class="text-green-900 hover:text-blue-500" href="">Welcome : {{session('user')->name}}</a>
+                <a  class="text-green-900 hover:text-blue-500" href="/user-details">Details</a>
                 <a  class="text-green-900 hover:text-blue-500" href="/user-logout">Logout</a>
                 @else
                 <a  class="text-green-900 hover:text-blue-500" href="/user-login">Login</a>
                 <a  class="text-green-900 hover:text-blue-500" href="/user-signup">SignUp</a>
                 @endif
-                <a  class="text-green-900 hover:text-blue-500" href="/admin-logout">Blog</a>
               </div>
           </div>
         </nav>

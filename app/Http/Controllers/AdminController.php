@@ -8,6 +8,7 @@ use Illuminate\support\Facades\Session;
 use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Quiz;
+use App\Models\User;
 use App\Models\Mcq;
 
 
@@ -43,14 +44,17 @@ class AdminController extends Controller
    function dashboard(){
     $admin=Session::get('admin');
     if($admin){
-       return view('admin',["name"=>$admin->name]);
+       $users = User::orderBy('id', 'asc')->paginate(5); // ✅ Now using paginator
+       return view('dashboard',["name"=>$admin->name, 'users'=>$users]);
     }else{
        return redirect('admin-login');
     }
   }
 
     function categories(){
-    $categories= Category::get();
+    // $categories= Category::get();
+    $categories = Category::withCount('quizzes')->orderBy('quizzes_count','desc')->orderBy('id', 'asc')->paginate(5);
+
     $admin=Session::get('admin');
     if($admin){
        return view('categories',["name"=>$admin->name,"categories"=>$categories]);
@@ -242,4 +246,27 @@ function showQuiz($id, $name)
     Session::forget('quizDetails');
     return redirect("/admin-categories");
   }
+
+ public function deleteQuiz($id)
+{
+    $quiz = \App\Models\Quiz::find($id);
+
+    if ($quiz) {
+        // Delete all MCQs related to this quiz
+        \App\Models\Mcq::where('quiz_id', $quiz->id)->delete();
+
+        // If this quiz is currently open in session, clear it
+        if (session()->has('quizDetails') && session('quizDetails')->id == $quiz->id) {
+            session()->forget('quizDetails');
+        }
+
+        // Delete the quiz
+        $quiz->delete();
+
+        return redirect()->back()->with('success', 'Quiz and related MCQs deleted successfully!');
+    }
+
+    return redirect()->back()->with('error', 'Quiz not found.');
+}
+
 }
